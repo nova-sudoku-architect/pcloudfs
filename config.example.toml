@@ -1,0 +1,94 @@
+# pCloudFS Configuration
+#
+# pCloudFS is a multi-cloud object storage service that uses pCloud accounts
+# as the backing store and exposes S3, WebDAV, and NFS interfaces.
+
+[server]
+# Bind address for all protocol servers
+bind = "0.0.0.0"
+
+# S3-compatible API port (default: 9000)
+# Compatible with aws-cli, MinIO SDKs, boto3, etc.
+s3_port = 9000
+
+# WebDAV server port (default: 8080)
+# Compatible with macOS Finder, Windows Explorer, Linux davfs2
+webdav_port = 8080
+
+# NFS v3 server port (default: 2049)
+# Allows mounting as a regular filesystem
+nfs_port = 2049
+
+# Enable/disable individual protocol servers
+enable_nfs = true
+enable_webdav = true
+enable_s3 = true
+
+[storage]
+# Path to SQLite metadata database
+# Stores bucket metadata, object index, and account mapping
+meta_db_path = "/var/lib/pcloudfs/meta.db"
+
+# Local disk cache path (for frequently accessed objects)
+# Set to empty string to disable caching
+cache_path = "/var/cache/pcloudfs"
+
+# Cache size in megabytes (default: 5120 MB = 5 GB)
+cache_size_mb = 5120
+
+# Sharding strategy: "fill-level" or "round-robin"
+# fill-level  → prefers accounts with the most free space
+# round-robin → distributes objects evenly across accounts
+shard_strategy = "fill-level"
+
+# === pCloud Accounts ===
+#
+# Add one [[storage.accounts]] section per pCloud account.
+# Objects are automatically distributed across all accounts.
+#
+# To add a token:
+#   1. Set the OAuth token as an environment variable (recommended)
+#      e.g. export PCLOUD_TOKEN_ACCOUNT_00="<access_token>"
+#   2. Reference the env var name in token_env below
+#
+# To obtain a token, run: pcloudfs account add <email>
+
+# Primary account (10 GB)
+[[storage.accounts]]
+email = "nova-video@agentmail.to"
+token_env = "PCLOUD_TOKEN"
+mount_prefix = "/pcloudfs/00"
+quota_gb = 10
+
+# Secondary account (10 GB)
+[[storage.accounts]]
+email = "nova-video-01@agentmail.to"
+token_env = "PCLOUD_TOKEN_VIDEO_01"
+mount_prefix = "/pcloudfs/01"
+quota_gb = 10
+
+# Tertiary account (6 GB)
+[[storage.accounts]]
+email = "nova-video-02@agentmail.to"
+token_env = "PCLOUD_TOKEN_VIDEO_02"
+mount_prefix = "/pcloudfs/02"
+quota_gb = 6
+
+# Additional accounts (4 GB each)
+[[storage.accounts]]
+email = "nova-video-10@agentmail.to"
+token_env = "PCLOUD_TOKEN_VIDEO_10"
+mount_prefix = "/pcloudfs/10"
+quota_gb = 4
+
+[[storage.accounts]]
+email = "nova-video-11@agentmail.to"
+token_env = "PCLOUD_TOKEN_VIDEO_11"
+mount_prefix = "/pcloudfs/11"
+quota_gb = 4
+
+[[storage.accounts]]
+email = "nova-video-12@agentmail.to"
+token_env = "PCLOUD_TOKEN_VIDEO_12"
+mount_prefix = "/pcloudfs/12"
+quota_gb = 4
